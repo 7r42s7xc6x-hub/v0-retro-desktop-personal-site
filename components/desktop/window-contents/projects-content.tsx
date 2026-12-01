@@ -22,7 +22,7 @@ const projects = [
     url: "https://www.cc.salvadorduarte.com",
   },
   {
-    name: "Atlas Dossier",
+    name: "Dossier of World's Churches",
     description: "A dossier of the world's churches — every one catalogued, sourced and attributed.",
     url: "https://church.salvadorduarte.com",
   },
