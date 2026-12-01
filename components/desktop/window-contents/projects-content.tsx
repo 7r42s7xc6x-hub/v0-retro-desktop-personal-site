@@ -21,6 +21,11 @@ const projects = [
     description: "A multi-agent fact checker that researches every claim in a draft.",
     url: "https://www.cc.salvadorduarte.com",
   },
+  {
+    name: "Atlas Dossier",
+    description: "A dossier of the world's churches — every one catalogued, sourced and attributed.",
+    url: "https://church.salvadorduarte.com",
+  },
 ]
 
 const displayUrl = (url: string) => {
