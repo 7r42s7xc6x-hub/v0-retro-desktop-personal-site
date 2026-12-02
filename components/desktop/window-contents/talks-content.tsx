@@ -17,42 +17,42 @@ const EPISODES = [
   {
     guest: "Tyler Cowen",
     topic: "talent, effective altruism and religion",
-    url: "https://www.progreshion.blog/p/tyler-cowen-talent-effective-altruism?r=58frit&utm_campaign=post&utm_medium=web",
+    url: "https://salvadorcduarte.substack.com/p/tyler-cowen-talent-effective-altruism?r=58frit&utm_campaign=post&utm_medium=web",
   },
   {
     guest: "Sarah Fitz-Claridge",
     topic: "taking children seriously and freedom",
-    url: "https://www.progreshion.blog/p/19-sarah-fitz-claridge-taking-children?r=58frit&utm_campaign=post&utm_medium=web",
+    url: "https://salvadorcduarte.substack.com/p/19-sarah-fitz-claridge-taking-children?r=58frit&utm_campaign=post&utm_medium=web",
   },
   {
     guest: "Scott Aaronson",
     topic: "quantum computing, AI and AGI progress",
-    url: "https://www.progreshion.blog/p/18-scott-aaronson-quantum-computing?r=58frit&utm_campaign=post&utm_medium=web",
+    url: "https://salvadorcduarte.substack.com/p/18-scott-aaronson-quantum-computing?r=58frit&utm_campaign=post&utm_medium=web",
   },
   {
     guest: "Michael Huemer",
     topic: "free will, political anarchism and morality",
-    url: "https://www.progreshion.blog/p/19-michael-huemer-free-will-political?r=58frit&utm_campaign=post&utm_medium=web",
+    url: "https://salvadorcduarte.substack.com/p/19-michael-huemer-free-will-political?r=58frit&utm_campaign=post&utm_medium=web",
   },
   {
     guest: "Brett Hall",
     topic: "the beginning of infinity, Popper and epistemology",
-    url: "https://www.progreshion.blog/p/21-brett-hall-the-beginning-of-infinity?r=58frit&utm_campaign=post&utm_medium=web",
+    url: "https://salvadorcduarte.substack.com/p/21-brett-hall-the-beginning-of-infinity?r=58frit&utm_campaign=post&utm_medium=web",
   },
   {
     guest: "David Deutsch",
     topic: "the fabric of explanations, optimism and creativity",
-    url: "https://www.progreshion.blog/p/23-david-deutsch-the-fabric-of-explanations?r=58frit&utm_campaign=post&utm_medium=web",
+    url: "https://salvadorcduarte.substack.com/p/23-david-deutsch-the-fabric-of-explanations?r=58frit&utm_campaign=post&utm_medium=web",
   },
   {
     guest: "Garett Jones",
     topic: "national IQ, immigration and less democracy",
-    url: "https://www.progreshion.blog/p/22-garett-jones-national-iq-immigration?r=58frit&utm_campaign=post&utm_medium=web",
+    url: "https://salvadorcduarte.substack.com/p/22-garett-jones-national-iq-immigration?r=58frit&utm_campaign=post&utm_medium=web",
   },
   {
     guest: "Johan Norberg",
     topic: "global capitalism, open societies and degrowth",
-    url: "https://www.progreshion.blog/p/25-johan-norberg-global-capitalism?r=58frit&utm_campaign=post&utm_medium=web",
+    url: "https://salvadorcduarte.substack.com/p/25-johan-norberg-global-capitalism?r=58frit&utm_campaign=post&utm_medium=web",
   },
 ]
 
@@ -145,12 +145,12 @@ export function TalksContent() {
       <p className="text-xs text-gray-600 pt-2 border-t border-gray-300">
         Full archive at{" "}
         <a
-          href="https://progreshion.blog/podcast"
+          href="https://salvadorcduarte.substack.com/archive"
           target="_blank"
           rel="noopener noreferrer"
           className="text-blue-600 hover:text-blue-800 underline"
         >
-          progreshion.blog/podcast
+          salvadorcduarte.substack.com
         </a>
       </p>
     </div>
