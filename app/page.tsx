@@ -221,6 +221,8 @@ export default function Desktop() {
 
   return (
     <div className="h-screen w-screen overflow-hidden relative">
+      <h1 className="sr-only">Salvador Duarte</h1>
+      <p className="sr-only">Building the home and infrastructure for solo founders</p>
       {wallpaperType === "video" ? (
         <video
           key={wallpaper}

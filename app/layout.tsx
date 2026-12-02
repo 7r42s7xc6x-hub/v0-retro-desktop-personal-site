@@ -8,9 +8,8 @@ const _geist = Geist({ subsets: ["latin"] })
 const _geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Salvador Duarte | Personal Site",
-  description:
-    "Currently helping build the home and infrastructure for solo founders.",
+  title: "Salvador Duarte",
+  description: "Salvador Duarte is building the home and infrastructure for solo founders.",
   keywords: [
     "Salvador Duarte",
     "salvduarte",
@@ -29,9 +28,8 @@ export const metadata: Metadata = {
     canonical: "https://salvadorduarte.com",
   },
   openGraph: {
-    title: "Salvador Duarte | Personal Site",
-    description:
-      "Currently helping build the home and infrastructure for solo founders.",
+    title: "Salvador Duarte",
+    description: "Salvador Duarte is building the home and infrastructure for solo founders.",
     type: "website",
     siteName: "Salvador Duarte",
     url: "https://salvadorduarte.com",
@@ -56,8 +54,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Salvador Duarte | Personal Site",
-    description: "Currently helping build the home and infrastructure for solo founders.",
+    title: "Salvador Duarte",
+    description: "Salvador Duarte is building the home and infrastructure for solo founders.",
     images: [
       {
         url: "https://salvadorduarte.com/social/preview-v2.jpg",
@@ -105,6 +103,7 @@ export default function RootLayout({
                 name: "Salvador Duarte",
                 alternateName: "salvduarte",
                 url: "https://salvadorduarte.com",
+                image: "https://salvadorduarte.com/images/profile.png",
                 description: "Special projects at Solo Founders",
                 sameAs: [
                   "https://x.com/salvduarte",

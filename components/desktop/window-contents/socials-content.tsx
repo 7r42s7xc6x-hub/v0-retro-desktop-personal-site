@@ -45,9 +45,11 @@ export function SocialsContent() {
   return (
     <div className="p-4 flex gap-6 justify-center items-center h-full">
       {socialLinks.map((social) => (
-        <motion.button
+        <motion.a
           key={social.id}
-          onClick={() => window.open(social.url, "_blank")}
+          href={social.url}
+          target="_blank"
+          rel="noopener noreferrer"
           className="flex flex-col items-center gap-2 cursor-pointer"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
@@ -69,7 +71,7 @@ export function SocialsContent() {
           >
             {social.label}
           </span>
-        </motion.button>
+        </motion.a>
       ))}
     </div>
   )
