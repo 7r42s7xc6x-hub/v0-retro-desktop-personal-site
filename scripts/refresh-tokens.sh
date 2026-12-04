@@ -55,13 +55,29 @@ CLONE="$HOME/.salvadorduarte-tokens/repo"
 export PATH="$HOME/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin"
 GIT_AUTH=(-c credential.helper= -c credential.helper="!$(command -v gh) auth git-credential")
 
+# Morning network flakiness (DNS hiccups, slow/stalled transfers, SSL
+# timeouts) has repeatedly killed single-shot git operations here. Retry each
+# one a few times with a short backoff before giving up; the outer TIMEOUT
+# watchdog still bounds the total worst case.
+retry_git() {
+  local attempt=1 max_attempts=4 delay=10
+  until "$@"; do
+    if [ "$attempt" -ge "$max_attempts" ]; then
+      return 1
+    fi
+    echo "git command failed (attempt $attempt/$max_attempts), retrying in ${delay}s..." >&2
+    sleep "$delay"
+    attempt=$((attempt + 1))
+  done
+}
+
 if [ ! -d "$CLONE/.git" ]; then
   mkdir -p "$(dirname "$CLONE")"
-  git "${GIT_AUTH[@]}" clone --quiet "$REPO_URL" "$CLONE"
+  retry_git git "${GIT_AUTH[@]}" clone --quiet "$REPO_URL" "$CLONE"
 fi
 
 cd "$CLONE"
-git "${GIT_AUTH[@]}" fetch --quiet origin main
+retry_git git "${GIT_AUTH[@]}" fetch --quiet origin main
 git checkout --quiet main
 git reset --quiet --hard origin/main
 
@@ -76,5 +92,5 @@ fi
 
 git add public/tokens.json
 git commit --quiet -m "Update token stats" -m "Automated daily refresh."
-git "${GIT_AUTH[@]}" push --quiet origin main
+retry_git git "${GIT_AUTH[@]}" push --quiet origin main
 echo "Pushed token stats."
