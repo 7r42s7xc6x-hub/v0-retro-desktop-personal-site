@@ -12,6 +12,11 @@ const projects = [
     url: "https://cowensimulator.com",
   },
   {
+    name: "First Customer",
+    description: "Step back in time and run an errand with a company just getting started.",
+    url: "https://www.first.salvadorduarte.com",
+  },
+  {
     name: "Solo Database",
     description: "A database of solo founders and solo-founded companies.",
     url: "https://solo.salvadorduarte.com",
