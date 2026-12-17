@@ -13,7 +13,7 @@ const projects = [
   },
   {
     name: "First Customer",
-    description: "Step back in time and run an errand with a company just getting started.",
+    description: "A playable museum of startup history.",
     url: "https://www.first.salvadorduarte.com",
   },
   {
