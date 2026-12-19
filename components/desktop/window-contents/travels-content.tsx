@@ -22,6 +22,8 @@ const projection = geoEqualEarth()
 
 const HEX_COLORS = ["#f6efe1", "#eddcbb", "#e2c293", "#d4a473", "#c2824f", "#ab5f37", "#8f4228", "#6e2817"]
 const LIVED_COLOR = HEX_COLORS[HEX_COLORS.length - 1]
+// How far the pointer can sit from a dot's centre and still pick it.
+const HOVER_RADIUS = 12
 
 interface HexPoint {
   x: number
@@ -32,6 +34,7 @@ interface HexPoint {
 export function TravelsContent() {
   const [view, setView] = useState<"places" | "density">("places")
   const [selected, setSelected] = useState<TravelPlace | null>(null)
+  const [hovered, setHovered] = useState<TravelPlace | null>(null)
 
   const countryCount = useMemo(() => new Set(travelPlaces.map((p) => p.country)).size, [])
   const usStateCount = useMemo(
@@ -39,11 +42,19 @@ export function TravelsContent() {
     [],
   )
 
+  // One source of truth for where each place lands on the map, shared by the
+  // hex bins and by pointer hit testing.
+  const placePoints = useMemo<HexPoint[]>(
+    () =>
+      travelPlaces.map((place) => {
+        const [x, y] = projection([place.lon, place.lat]) ?? [0, 0]
+        return { x, y, place }
+      }),
+    [],
+  )
+
   const hexBins = useMemo(() => {
-    const points: HexPoint[] = travelPlaces.map((place) => {
-      const [x, y] = projection([place.lon, place.lat]) ?? [0, 0]
-      return { x, y, place }
-    })
+    const points: HexPoint[] = placePoints.map(({ x, y, place }) => ({ x, y, place }))
 
     const bins = d3Hexbin<HexPoint>()
       .x((d) => d.x)
@@ -73,7 +84,37 @@ export function TravelsContent() {
       color: hasLived[i] ? LIVED_COLOR : visitScale(logWeights[i]),
       representative: bin[0].place,
     }))
-  }, [])
+  }, [placePoints])
+
+  // Picks the dot whose centre is closest to the pointer. Per-dot hit areas
+  // can't do this: places sit as little as 0.5px apart at this scale, so any
+  // hit area large enough to hover comfortably overlaps its neighbours, and
+  // SVG then resolves the overlap by paint order rather than by distance —
+  // which is why hovering Boston could report New York City or DC Area.
+  const placeAtPointer = (event: React.MouseEvent<SVGRectElement>) => {
+    const ctm = event.currentTarget.ownerSVGElement?.getScreenCTM()
+    if (!ctm) return null
+
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse())
+    let nearest: TravelPlace | null = null
+    let shortest = HOVER_RADIUS
+
+    for (const candidate of placePoints) {
+      const distance = Math.hypot(candidate.x - point.x, candidate.y - point.y)
+      if (distance < shortest) {
+        shortest = distance
+        nearest = candidate.place
+      }
+    }
+
+    return nearest
+  }
+
+  const handlePointer = (event: React.MouseEvent<SVGRectElement>) => {
+    const place = placeAtPointer(event)
+    setHovered(place)
+    if (place) setSelected(place)
+  }
 
   return (
     <div className="min-h-[300px] space-y-3 p-4 text-[#252525] sm:min-h-[480px]">
@@ -131,41 +172,47 @@ export function TravelsContent() {
             }
           </Geographies>
 
-          {view === "places"
-            ? travelPlaces.map((place) => (
-                <Marker
-                  key={place.name}
-                  coordinates={[place.lon, place.lat]}
-                  onMouseEnter={() => setSelected(place)}
-                  onClick={() => setSelected(place)}
-                >
-                  {/* Oversized invisible hit area so small dots stay easy to hover/tap */}
-                  <circle r={9} fill="transparent" style={{ cursor: "pointer", outline: "none" }} />
+          {view === "places" ? (
+            <>
+              {travelPlaces.map((place) => (
+                <Marker key={place.name} coordinates={[place.lon, place.lat]}>
                   <circle
                     r={place.lived ? 5 : 4}
                     fill={PLACE_COLOR}
                     stroke="#2a2a2a"
                     strokeWidth={0.6}
-                    style={{ cursor: "pointer", pointerEvents: "none" }}
+                    style={{ pointerEvents: "none" }}
                   />
                 </Marker>
-              ))
-            : hexBins.map((bin, i) => (
-                <g
-                  key={i}
-                  transform={`translate(${bin.x}, ${bin.y})`}
-                  onMouseEnter={() => setSelected(bin.representative)}
-                  onClick={() => setSelected(bin.representative)}
-                >
-                  <path
-                    d={bin.hexagon}
-                    fill={bin.color}
-                    stroke="#403b32"
-                    strokeWidth={0.4}
-                    style={{ cursor: "pointer", outline: "none" }}
-                  />
-                </g>
               ))}
+              {/* Single hit layer, kept last so it sits above the dots. */}
+              <rect
+                width={MAP_WIDTH}
+                height={MAP_HEIGHT}
+                fill="transparent"
+                onMouseMove={handlePointer}
+                onClick={handlePointer}
+                style={{ cursor: hovered ? "pointer" : "default", outline: "none" }}
+              />
+            </>
+          ) : (
+            hexBins.map((bin, i) => (
+              <g
+                key={i}
+                transform={`translate(${bin.x}, ${bin.y})`}
+                onMouseEnter={() => setSelected(bin.representative)}
+                onClick={() => setSelected(bin.representative)}
+              >
+                <path
+                  d={bin.hexagon}
+                  fill={bin.color}
+                  stroke="#403b32"
+                  strokeWidth={0.4}
+                  style={{ cursor: "pointer", outline: "none" }}
+                />
+              </g>
+            ))
+          )}
         </ComposableMap>
       </div>
 
