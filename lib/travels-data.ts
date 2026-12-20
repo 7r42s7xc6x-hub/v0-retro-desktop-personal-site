@@ -26,7 +26,7 @@ export const travelPlaces: TravelPlace[] = [
   // Spain
   { name: "Madrid", country: "Spain", lat: 40.4168, lon: -3.7038, visits: 3 },
   { name: "Barcelona", country: "Spain", lat: 41.3851, lon: 2.1734, visits: 1 },
-  { name: "Seville", country: "Spain", lat: 37.3891, lon: -5.9845, visits: 3 },
+  { name: "Seville", country: "Spain", lat: 37.3891, lon: -5.9845, visits: 4 },
   { name: "Mallorca", country: "Spain", lat: 39.5696, lon: 2.6502, visits: 1 },
   { name: "Menorca", country: "Spain", lat: 39.8885, lon: 4.2658, visits: 1 },
   { name: "Ibiza", country: "Spain", lat: 38.9067, lon: 1.4206, visits: 1 },
