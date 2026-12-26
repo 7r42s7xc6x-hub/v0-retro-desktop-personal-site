@@ -223,6 +223,17 @@ export default function Desktop() {
     <div className="h-screen w-screen overflow-hidden relative">
       <h1 className="sr-only">Salvador Duarte</h1>
       <p className="sr-only">Building the home and infrastructure for solo founders</p>
+      <nav className="sr-only" aria-label="Site navigation">
+        <a href="/about">About</a>
+        <a href="/writing">Writing</a>
+        <a href="/podcast">Podcast</a>
+        <a href="/projects">Projects</a>
+        <a href="/travels">Travels</a>
+        <a href="https://twitter.com/salvduarte">X (Twitter)</a>
+        <a href="https://linkedin.com/in/salvador-duarte-8b757638a">LinkedIn</a>
+        <a href="https://youtube.com/@salvadorpodcast">YouTube</a>
+        <a href="https://salvadorcduarte.substack.com">Substack</a>
+      </nav>
       {wallpaperType === "video" ? (
         <video
           key={wallpaper}

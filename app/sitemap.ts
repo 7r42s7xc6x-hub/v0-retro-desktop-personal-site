@@ -34,5 +34,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     },
+    {
+      url: "https://salvadorduarte.com/travels",
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
   ]
 }
