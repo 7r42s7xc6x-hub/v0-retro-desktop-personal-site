@@ -28,7 +28,7 @@ const projects = [
   },
   {
     name: "Dossier of World's Churches",
-    description: "A dossier of the world's churches — every one catalogued, sourced and attributed.",
+    description: "A dossier of the world's churches.",
     url: "https://church.salvadorduarte.com",
   },
 ]
