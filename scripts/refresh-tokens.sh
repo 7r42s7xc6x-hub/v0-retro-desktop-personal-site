@@ -1,6 +1,7 @@
 #!/bin/bash
-# Daily job: rebuild public/tokens.json from local Claude Code logs and push it to main.
-# Runs in its own clone so it never touches a working copy you're editing.
+# Daily job: rebuild public/tokens.json from local Claude Code + Codex logs,
+# push it to main, and deploy it to production. Runs in its own clone so it
+# never touches a working copy you're editing.
 # Installed by scripts/com.salvadorduarte.tokens.plist (see README in that file).
 set -euo pipefail
 
@@ -15,7 +16,7 @@ set -euo pipefail
 # so tomorrow's run is never blocked by today's. A day that got killed before
 # pushing is simply missed and picked up by the next successful run, as long
 # as its logs haven't aged out (see build-tokens.mjs's merge logic).
-TIMEOUT=600 # 10 minutes is generous for a clone plus two small pushes.
+TIMEOUT=900 # clone + build + push + a Vercel deploy, with retries on each.
 
 if [ -z "${REFRESH_TOKENS_WATCHED:-}" ]; then
   export REFRESH_TOKENS_WATCHED=1
@@ -39,7 +40,7 @@ if [ -z "${REFRESH_TOKENS_WATCHED:-}" ]; then
   kill "$WATCHDOG" 2>/dev/null || true
   wait "$WATCHDOG" 2>/dev/null || true
   if [ "$STATUS" -ne 0 ]; then
-    echo "refresh-tokens.sh did not finish within ${TIMEOUT}s (status $STATUS) — skipping today, will retry tomorrow." >&2
+    echo "refresh-tokens.sh did not finish within ${TIMEOUT}s or a step failed after retries (status $STATUS) — will retry tomorrow." >&2
   fi
   exit "$STATUS"
 fi
@@ -56,16 +57,17 @@ export PATH="$HOME/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin"
 GIT_AUTH=(-c credential.helper= -c credential.helper="!$(command -v gh) auth git-credential")
 
 # Morning network flakiness (DNS hiccups, slow/stalled transfers, SSL
-# timeouts) has repeatedly killed single-shot git operations here. Retry each
-# one a few times with a short backoff before giving up; the outer TIMEOUT
-# watchdog still bounds the total worst case.
-retry_git() {
-  local attempt=1 max_attempts=4 delay=10
+# timeouts, and Vercel's own occasional transient "Not authorized") has
+# repeatedly killed single-shot commands here. Retry each one a few times
+# with a short backoff before giving up; the outer TIMEOUT watchdog still
+# bounds the total worst case.
+retry() {
+  local attempt=1 max_attempts=4 delay=15
   until "$@"; do
     if [ "$attempt" -ge "$max_attempts" ]; then
       return 1
     fi
-    echo "git command failed (attempt $attempt/$max_attempts), retrying in ${delay}s..." >&2
+    echo "command failed (attempt $attempt/$max_attempts): $* — retrying in ${delay}s..." >&2
     sleep "$delay"
     attempt=$((attempt + 1))
   done
@@ -73,11 +75,11 @@ retry_git() {
 
 if [ ! -d "$CLONE/.git" ]; then
   mkdir -p "$(dirname "$CLONE")"
-  retry_git git "${GIT_AUTH[@]}" clone --quiet "$REPO_URL" "$CLONE"
+  retry git "${GIT_AUTH[@]}" clone --quiet "$REPO_URL" "$CLONE"
 fi
 
 cd "$CLONE"
-retry_git git "${GIT_AUTH[@]}" fetch --quiet origin main
+retry git "${GIT_AUTH[@]}" fetch --quiet origin main
 git checkout --quiet main
 git reset --quiet --hard origin/main
 
@@ -87,10 +89,18 @@ node scripts/build-tokens.mjs public/tokens.json
 strip() { sed 's/"updatedAt":"[^"]*",//'; }
 if [ "$(git show HEAD:public/tokens.json 2>/dev/null | strip)" = "$(strip < public/tokens.json)" ]; then
   echo "No changes."
-  exit 0
+else
+  git add public/tokens.json
+  git commit --quiet -m "Update token stats" -m "Automated daily refresh."
+  retry git "${GIT_AUTH[@]}" push --quiet origin main
+  echo "Pushed token stats."
 fi
 
-git add public/tokens.json
-git commit --quiet -m "Update token stats" -m "Automated daily refresh."
-retry_git git "${GIT_AUTH[@]}" push --quiet origin main
-echo "Pushed token stats."
+# Deploy unconditionally, even on "No changes": this is what actually makes
+# the data live, and it's what kept silently failing before (GitHub's own
+# auto-deploy webhook to Vercel has been unreliable) — a push with no deploy
+# is invisible on the site. Re-deploying identical content is a harmless
+# no-op build, so there's no cost to always doing it here rather than trying
+# to track whether a previous day's deploy actually landed.
+retry vercel --prod --yes --cwd "$CLONE"
+echo "Deployed to production."
