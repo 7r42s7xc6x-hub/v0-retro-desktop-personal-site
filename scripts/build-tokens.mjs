@@ -1,16 +1,18 @@
-// Aggregates Claude Code session logs into public/tokens.json.
+// Aggregates Claude Code and Codex CLI session logs into public/tokens.json.
 // Numbers only: no prompts, file paths, or project names leave this machine.
 //
-// Claude Code deletes old session logs, so this MERGES into the existing
+// Both tools delete old session logs, so this MERGES into the existing
 // tokens.json instead of overwriting it: a day that has been recorded is never
 // dropped, and totals are always summed from the stored days.
 import { createHash } from "node:crypto"
-import { existsSync, readdirSync, readFileSync, writeFileSync, statSync } from "node:fs"
+import { createReadStream, existsSync, readdirSync, readFileSync, writeFileSync, statSync } from "node:fs"
+import { createInterface } from "node:readline"
 import { homedir } from "node:os"
 import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = process.env.CLAUDE_PROJECTS_DIR ?? join(homedir(), ".claude", "projects")
+const codexRoots = [join(homedir(), ".codex", "sessions"), join(homedir(), ".codex", "archived_sessions")]
 const out = process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), "..", "public", "tokens.json")
 
 function* walk(dir) {
@@ -19,6 +21,12 @@ function* walk(dir) {
     if (statSync(p).isDirectory()) yield* walk(p)
     else if (name.endsWith(".jsonl")) yield p
   }
+}
+
+// A long-running session can log gigabytes, past Node's max string length —
+// stream line by line instead of reading the whole file into memory.
+function lines(file) {
+  return createInterface({ input: createReadStream(file, "utf8"), crlfDelay: Infinity })
 }
 
 const dayTokens = (d) => d.input + d.output + d.cacheRead + d.cacheWrite
@@ -40,7 +48,7 @@ const sessionHashes = new Set(stored.sessionHashes ?? [])
 const messages = new Map()
 if (existsSync(root)) {
   for (const file of walk(root)) {
-    for (const line of readFileSync(file, "utf8").split("\n")) {
+    for await (const line of lines(file)) {
       if (!line.includes('"usage"')) continue
       let d
       try {
@@ -58,9 +66,47 @@ if (existsSync(root)) {
   }
 }
 
+// Codex logs one token_usage_record per model response, already deduplicated
+// by response_id (unlike Claude's per-content-block repeats), but a record's
+// own `usage` is the cost of that single response — turn_token_usage and
+// thread_token_usage are running totals and would double-count if summed.
+const codexMessages = new Map()
+for (const codexRoot of codexRoots) {
+  if (!existsSync(codexRoot)) continue
+  for (const file of walk(codexRoot)) {
+    for await (const line of lines(file)) {
+      if (!line.includes('"token_usage_record"')) continue
+      let d
+      try {
+        d = JSON.parse(line)
+      } catch {
+        continue
+      }
+      if (d.type !== "token_usage_record") continue
+      const p = d.payload
+      const u = p?.usage
+      if (!u || !p.model || !d.timestamp) continue
+      const key = p.response_id ?? `${p.session_id}-${d.ordinal}`
+      const prev = codexMessages.get(key)
+      if (prev && prev.usage.output_tokens >= (u.output_tokens ?? 0)) continue
+      codexMessages.set(key, {
+        ts: d.timestamp,
+        model: p.model,
+        usage: {
+          input_tokens: u.input_tokens,
+          output_tokens: u.output_tokens,
+          cache_read_input_tokens: u.cached_input_tokens,
+          cache_creation_input_tokens: u.cache_write_input_tokens,
+        },
+        session: p.session_id,
+      })
+    }
+  }
+}
+
 const pad = (n) => String(n).padStart(2, "0")
 const fresh = new Map()
-for (const { ts, model, usage, session } of messages.values()) {
+for (const { ts, model, usage, session } of [...messages.values(), ...codexMessages.values()]) {
   const t = new Date(ts)
   const day = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`
   const input = usage.input_tokens ?? 0
@@ -114,5 +160,5 @@ const data = {
 
 writeFileSync(out, JSON.stringify(data) + "\n")
 console.log(
-  `Wrote ${out}: ${totals.messages} messages (${messages.size} in current logs), ${sessionHashes.size} sessions, ${days.length} days`,
+  `Wrote ${out}: ${totals.messages} messages (${messages.size} Claude + ${codexMessages.size} Codex in current logs), ${sessionHashes.size} sessions, ${days.length} days`,
 )

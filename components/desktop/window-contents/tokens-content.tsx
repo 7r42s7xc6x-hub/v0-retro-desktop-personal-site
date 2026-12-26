@@ -75,10 +75,17 @@ const formatTokens = (n: number) => {
 }
 
 // "claude-sonnet-5" -> "Sonnet 5", "claude-haiku-4-5-20251001" -> "Haiku 4.5"
+// Non-Claude ids (e.g. Codex's "gpt-6.3-astra") fall through to generic title-casing.
 const modelLabel = (id: string) => {
-  const parts = id.replace(/^claude-/, "").replace(/-\d{8}$/, "").split("-")
-  const [name, ...version] = parts
-  return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${version.join(".")}`.trim()
+  if (id.startsWith("claude-")) {
+    const parts = id.replace(/^claude-/, "").replace(/-\d{8}$/, "").split("-")
+    const [name, ...version] = parts
+    return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${version.join(".")}`.trim()
+  }
+  return id
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ")
 }
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
@@ -128,7 +135,7 @@ export function TokensContent() {
   return (
     <div className="space-y-3 p-4 text-[#252525]">
       <p className="text-xs leading-relaxed text-[#5b5549]">
-        My Claude Code usage{data.firstDay ? ` since ${data.firstDay}` : ""}.
+        My Claude Code and Codex usage{data.firstDay ? ` since ${data.firstDay}` : ""}.
       </p>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
