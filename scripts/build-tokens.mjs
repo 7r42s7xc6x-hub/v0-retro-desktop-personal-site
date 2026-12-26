@@ -89,11 +89,14 @@ for (const codexRoot of codexRoots) {
       const key = p.response_id ?? `${p.session_id}-${d.ordinal}`
       const prev = codexMessages.get(key)
       if (prev && prev.usage.output_tokens >= (u.output_tokens ?? 0)) continue
+      // Unlike Claude's input_tokens/cache_read_input_tokens (already mutually
+      // exclusive), Codex's cached_input_tokens is a SUBSET of input_tokens —
+      // summing both as-is double-counted the cached portion.
       codexMessages.set(key, {
         ts: d.timestamp,
         model: p.model,
         usage: {
-          input_tokens: u.input_tokens,
+          input_tokens: Math.max(0, (u.input_tokens ?? 0) - (u.cached_input_tokens ?? 0)),
           output_tokens: u.output_tokens,
           cache_read_input_tokens: u.cached_input_tokens,
           cache_creation_input_tokens: u.cache_write_input_tokens,

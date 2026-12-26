@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts"
+import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
 interface Day {
   d: string
@@ -174,6 +174,9 @@ export function TokensContent() {
                 axisLine={{ stroke: "#403b32" }}
                 interval={13}
               />
+              {/* Log scale: a handful of outlier days (600M+ tokens) would otherwise
+                  flatten every normal day (1-50M) near the baseline on a linear axis. */}
+              <YAxis hide scale="log" domain={[1, "auto"]} allowDataOverflow={false} />
               <Tooltip
                 formatter={(v: number, name: string) => [formatTokens(v), modelLabel(name)]}
                 contentStyle={{ fontSize: 11, border: "2px solid #403b32", borderRadius: 0, background: "#fffaf0" }}
