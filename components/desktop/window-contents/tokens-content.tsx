@@ -75,7 +75,7 @@ const formatTokens = (n: number) => {
 }
 
 // "claude-sonnet-5" -> "Sonnet 5", "claude-haiku-4-5-20251001" -> "Haiku 4.5"
-// Non-Claude ids (e.g. Codex's "gpt-6.3-astra") fall through to generic title-casing.
+// "gpt-6.3-astra" -> "6.3 Astra". Other non-Claude ids fall through to generic title-casing.
 const modelLabel = (id: string) => {
   if (id.startsWith("claude-")) {
     const parts = id.replace(/^claude-/, "").replace(/-\d{8}$/, "").split("-")
@@ -83,6 +83,7 @@ const modelLabel = (id: string) => {
     return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${version.join(".")}`.trim()
   }
   return id
+    .replace(/^gpt-/, "")
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ")
