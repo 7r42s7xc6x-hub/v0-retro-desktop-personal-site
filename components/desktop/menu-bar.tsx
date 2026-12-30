@@ -40,7 +40,7 @@ const MENU_CONFIG = {
     },
   ],
 
-  githubUrl: "mailto:me@salvadorduarte.com",
+  githubUrl: "mailto:salvadorcduarte31@gmail.com",
 
   // Contact email
   email: "hello@salvadorduarte.com",
