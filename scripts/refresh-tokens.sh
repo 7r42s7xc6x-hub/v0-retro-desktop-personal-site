@@ -16,7 +16,7 @@ set -euo pipefail
 # so tomorrow's run is never blocked by today's. A day that got killed before
 # pushing is simply missed and picked up by the next successful run, as long
 # as its logs haven't aged out (see build-tokens.mjs's merge logic).
-TIMEOUT=900 # clone + build + push + a Vercel deploy, with retries on each.
+TIMEOUT=1200 # a network wait of up to 5 min, plus clone + build + push + deploy, with retries.
 
 if [ -z "${REFRESH_TOKENS_WATCHED:-}" ]; then
   export REFRESH_TOKENS_WATCHED=1
@@ -72,6 +72,27 @@ retry() {
     attempt=$((attempt + 1))
   done
 }
+
+# "Could not resolve host" at the 9am slot has happened repeatedly: this is a
+# cold-wake machine whose Wi-Fi/DNS genuinely isn't back yet, not a one-off
+# blip — four quick retries (under a minute total) can't out-wait that. Poll
+# for real connectivity up front, patiently, before touching git at all.
+wait_for_network() {
+  local max_wait=300 waited=0 interval=10
+  until curl -fsS -o /dev/null --max-time 5 https://github.com 2>/dev/null; do
+    if [ "$waited" -ge "$max_wait" ]; then
+      echo "No network after ${max_wait}s — giving up for today, will retry tomorrow." >&2
+      return 1
+    fi
+    sleep "$interval"
+    waited=$((waited + interval))
+  done
+  if [ "$waited" -gt 0 ]; then
+    echo "Network came back after ${waited}s."
+  fi
+}
+
+wait_for_network
 
 if [ ! -d "$CLONE/.git" ]; then
   mkdir -p "$(dirname "$CLONE")"
