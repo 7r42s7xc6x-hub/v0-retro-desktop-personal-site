@@ -23,7 +23,7 @@ const projects = [
   },
   {
     name: "Claim Checker",
-    description: "A multi-agent fact checker that researches every claim in a draft.",
+    description: "A multi-agent fact checker.",
     url: "https://www.cc.salvadorduarte.com",
   },
   {
