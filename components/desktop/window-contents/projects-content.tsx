@@ -17,6 +17,11 @@ const projects = [
     url: "https://www.first.salvadorduarte.com",
   },
   {
+    name: "Technosphere",
+    description: "Explore 110 cities through eight perspectives on capital, technology, work and life.",
+    url: "https://tech.salvadorduarte.com",
+  },
+  {
     name: "Solo Database",
     description: "A database of solo founders and solo-founded companies.",
     url: "https://solo.salvadorduarte.com",
