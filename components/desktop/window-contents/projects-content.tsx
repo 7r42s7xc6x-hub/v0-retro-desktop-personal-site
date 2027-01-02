@@ -18,12 +18,12 @@ const projects = [
   },
   {
     name: "Technosphere",
-    description: "Explore 110 cities through eight perspectives on capital, technology, work and life.",
+    description: "An interactive atlas of the world's tech ecosystems.",
     url: "https://tech.salvadorduarte.com",
   },
   {
     name: "Solo Database",
-    description: "A database of solo founders and solo-founded companies.",
+    description: "A database of solo-founded companies.",
     url: "https://solo.salvadorduarte.com",
   },
   {
